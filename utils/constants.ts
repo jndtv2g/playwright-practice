@@ -1,32 +1,28 @@
 /**
  * Constants used across the test suite
  */
-export const BASE_URL = "https://automationexercise.com/";
+export const BASE_URL = process.env.BASE_URL ?? 'https://automationexercise.com';
 
 /**
- * Test user credentials
+ * Ad and analytics hosts. The site is ad-supported, and the ads cover buttons
+ * and rewrite page text, so they are blocked to keep the tests deterministic.
  */
-export const TEST_CREDENTIALS = {
-    validEmail: 'valid@abc.com',
-    validPassword: 'password',
-    invalidEmail: 'invalid@test.com',
-    invalidPassword: 'wrongpassword'
-};
+export const AD_HOSTS =
+    /^https?:\/\/([^/]+\.)?(googlesyndication\.com|doubleclick\.net|googleadservices\.com|google-analytics\.com|googletagmanager\.com|adtrafficquality\.google|fundingchoicesmessages\.google\.com)\//;
 
 /**
- * Page URLs
+ * Product photos. The site's small app server renders each one, so a listing page
+ * costs it 30+ requests and it starts answering "queue full". No test checks the
+ * photos, so they are blocked to keep the load down.
  */
-export const PAGE_URLS = {
-    home: BASE_URL,
-    login: `${BASE_URL}login`,
-    products: `${BASE_URL}products`
-};
+export const PRODUCT_PHOTOS = /\/get_product_picture\/\d+$/;
 
 /**
- * Selectors - Common selectors that might be reused
+ * Made-up card details. The site does not process real payments.
  */
-export const SELECTORS = {
-    loginButton: 'a[href="/login"]',
-    productsButton: 'text=Products'
+export const TEST_CARD = {
+    number: '4242424242424242',
+    cvc: '123',
+    expiryMonth: '01',
+    expiryYear: '2035',
 };
-

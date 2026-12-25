@@ -1,56 +1,59 @@
-import { Page, expect } from "@playwright/test";
-import { BasePage } from "./BasePage";
+import { Locator, Page, expect } from '@playwright/test';
+import { BasePage } from './BasePage';
 
 /**
- * Login Page Object Model
+ * Login Page Object Model. The page holds both the login and the signup form.
  */
 export class LoginPage extends BasePage {
-    private emailField: string = '[data-qa="login-email"]';
-    private passwordField: string = '[data-qa="login-password"]';
-    private loginButton: string = '[data-qa="login-button"]';
+    private readonly emailField: Locator;
+    private readonly passwordField: Locator;
+    private readonly loginButton: Locator;
+    private readonly signupNameField: Locator;
+    private readonly signupEmailField: Locator;
+    private readonly signupButton: Locator;
 
     constructor(page: Page) {
         super(page);
-    }
-
-    /**
-     * Login with email and password
-     */
-    async login(email: string, password: string): Promise<void> {
-        await this.fill(this.emailField, email);
-        await this.fill(this.passwordField, password);
-        await this.click(this.loginButton);
+        this.emailField = page.getByTestId('login-email');
+        this.passwordField = page.getByTestId('login-password');
+        this.loginButton = page.getByTestId('login-button');
+        this.signupNameField = page.getByTestId('signup-name');
+        this.signupEmailField = page.getByTestId('signup-email');
+        this.signupButton = page.getByTestId('signup-button');
     }
 
     /**
      * Verify that the user is on the login page
      */
     async verifyOnLoginPage(): Promise<void> {
-        await this.waitForURL(/login/);
+        await expect(this.page).toHaveURL(/\/login$/);
+        await expect(this.page.getByRole('heading', { name: 'Login to your account' })).toBeVisible();
+        await expect(this.page.getByRole('heading', { name: 'New User Signup!' })).toBeVisible();
     }
 
     /**
-     * Fill email field
+     * Login with email and password
      */
-    async enterEmail(email: string): Promise<void> {
-        await this.fill(this.emailField, email);
+    async login(email: string, password: string): Promise<void> {
+        await this.emailField.fill(email);
+        await this.passwordField.fill(password);
+        await this.loginButton.click();
     }
 
     /**
-     * Fill password field
+     * Submit the first step of signup
      */
-    async enterPassword(password: string): Promise<void> {
-        await this.fill(this.passwordField, password);
+    async startSignup(name: string, email: string): Promise<void> {
+        await this.signupNameField.fill(name);
+        await this.signupEmailField.fill(email);
+        await this.signupButton.click();
     }
 
-    /**
-     * Click login button
-     */
-    async clickLoginButton(): Promise<void> {
-        await this.click(this.loginButton);
+    async verifyLoginError(): Promise<void> {
+        await expect(this.page.getByText('Your email or password is incorrect!')).toBeVisible();
     }
 
-    async verifyLoginSuccess(): Promise<void> {
-        await expect(this.page.getByText('Logged in as')).toBeVisible();
+    async verifyEmailAlreadyExistsError(): Promise<void> {
+        await expect(this.page.getByText('Email Address already exist!')).toBeVisible();
     }
 }

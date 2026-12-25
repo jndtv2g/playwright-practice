@@ -1,70 +1,85 @@
-import { Page, expect } from "@playwright/test";
+import { Locator, Page, expect } from '@playwright/test';
 
 /**
- * Base Page class that contains common functionality for all page objects
+ * Base Page class: navigation bar, footer and helpers shared by every page
  */
 export class BasePage {
-    protected page: Page;
-    protected baseURL: string = "https://automationexercise.com/";
+    protected readonly page: Page;
+    private readonly navBar: Locator;
+    private readonly footer: Locator;
 
     constructor(page: Page) {
         this.page = page;
+        this.navBar = page.locator('#header .navbar-nav');
+        this.footer = page.locator('#footer');
     }
 
     /**
-     * Navigate to a specific URL
+     * Click a link and wait until the new page's DOM and scripts are ready, so the
+     * site's click handlers are attached before the test carries on. Waiting for
+     * the full "load" event would let one slow image fail a test.
      */
-    async goto(url: string, options?: { waitUntil?: 'load' | 'domcontentloaded' | 'networkidle' }): Promise<void> {
-        await this.page.goto(url, { waitUntil: options?.waitUntil || 'domcontentloaded' });
+    protected async clickAndWaitForURL(link: Locator, url: RegExp): Promise<void> {
+        await link.click();
+        await this.page.waitForURL(url, { waitUntil: 'domcontentloaded' });
     }
 
-    /**
-     * Get the current page title
-     */
-    async getTitle(): Promise<string> {
-        return await this.page.title();
+    // *************** Navigation bar *************** //
+
+    async goToHomePage(): Promise<void> {
+        await this.clickAndWaitForURL(this.navBar.locator('a[href="/"]'), /\.com\/$/);
     }
 
-    /**
-     * Verify page title contains text
-     */
-    async verifyTitle(expectedTitle: string | RegExp): Promise<void> {
-        await expect(this.page).toHaveTitle(expectedTitle);
+    async goToLoginPage(): Promise<void> {
+        await this.clickAndWaitForURL(this.navBar.locator('a[href="/login"]'), /\/login$/);
     }
 
-    /**
-     * Verify current URL
-     */
-    async verifyURL(urlPattern: string | RegExp): Promise<void> {
-        await expect(this.page).toHaveURL(urlPattern);
+    async goToProductsPage(): Promise<void> {
+        await this.clickAndWaitForURL(this.navBar.locator('a[href="/products"]'), /\/products$/);
     }
 
-    /**
-     * Wait for URL to match pattern
-     */
-    async waitForURL(urlPattern: string | RegExp): Promise<void> {
-        await this.page.waitForURL(urlPattern);
+    async goToCartPage(): Promise<void> {
+        await this.clickAndWaitForURL(this.navBar.locator('a[href="/view_cart"]'), /\/view_cart$/);
     }
 
-    /**
-     * Click on an element
-     */
-    async click(selector: string): Promise<void> {
-        await this.page.click(selector);
+    async goToContactUsPage(): Promise<void> {
+        await this.clickAndWaitForURL(this.navBar.locator('a[href="/contact_us"]'), /\/contact_us$/);
     }
 
-    /**
-     * Fill an input field
-     */
-    async fill(selector: string, value: string): Promise<void> {
-        await this.page.fill(selector, value);
+    async goToTestCasesPage(): Promise<void> {
+        await this.clickAndWaitForURL(this.navBar.locator('a[href="/test_cases"]'), /\/test_cases$/);
     }
 
-    /**
-     * Get text content of an element
-     */
-    async getText(selector: string): Promise<string> {
-        return await this.page.textContent(selector) || '';
+    async logout(): Promise<void> {
+        await this.clickAndWaitForURL(this.navBar.locator('a[href="/logout"]'), /\/login$/);
+    }
+
+    async deleteAccount(): Promise<void> {
+        await this.clickAndWaitForURL(this.navBar.locator('a[href="/delete_account"]'), /\/delete_account$/);
+    }
+
+    async verifyLoggedInAs(name: string): Promise<void> {
+        await expect(this.navBar.getByText('Logged in as')).toHaveText(`Logged in as ${name}`);
+    }
+
+    async verifyLoggedOut(): Promise<void> {
+        await expect(this.navBar.locator('a[href="/login"]')).toBeVisible();
+        await expect(this.navBar.getByText('Logged in as')).toHaveCount(0);
+    }
+
+    // *************** Footer *************** //
+
+    async scrollToFooter(): Promise<void> {
+        await this.page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+        await expect(this.footer.getByRole('heading', { name: 'Subscription' })).toBeInViewport();
+    }
+
+    async subscribe(email: string): Promise<void> {
+        await this.footer.locator('#susbscribe_email').fill(email); // The typo is the site's own
+        await this.footer.locator('#subscribe').click();
+    }
+
+    async verifySubscribed(): Promise<void> {
+        await expect(this.footer.getByText('You have been successfully subscribed!')).toBeVisible();
     }
 }
-

@@ -1,22 +1,19 @@
-import { test, expect } from "../fixtures/test.fixtures";
-import { TEST_CREDENTIALS } from "../utils/constants";
+import { test } from '../fixtures/test.fixtures';
 
-test.describe.serial('Navigate to detail of selected product', () => {
-    // *************** Test Cases: START *************** //
-    
-    test("Navigate to PDP", async ({ homePage, productsPage }) => {
-        // Navigate to the homepage
+test.describe('Product detail page', () => {
+    test.beforeEach(async ({ homePage, productsPage }) => {
         await homePage.navigateToHomePage();
-
-        // Navigate to the Products page
         await homePage.goToProductsPage();
-        
-        // Verify user is on products page  
         await productsPage.verifyOnProductsPage();
-
-        // Click on a product from the list
-        await productsPage.clickOnProduct();
+        await productsPage.clickProductByIndex(0);
     });
 
-    // *************** Test Cases: END *************** //
+    test('TC08: View product details', { tag: '@smoke' }, async ({ productDetailPage }) => {
+        await productDetailPage.verifyProductDetails();
+    });
+
+    test('TC21: Submit a product review', async ({ productDetailPage, newUser }) => {
+        await productDetailPage.submitReview(newUser.name, newUser.email, 'Automated test review.');
+        await productDetailPage.verifyReviewSubmitted();
+    });
 });

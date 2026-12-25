@@ -1,14 +1,22 @@
 {
-  "name": "tests",
+  "name": "playwright-automation-exercise",
   "version": "1.0.0",
-  "main": "index.js",
-  "scripts": {},
+  "scripts": {
+    "test": "playwright test --project=chromium",
+    "test:smoke": "playwright test --project=chromium --grep @smoke",
+    "test:all": "playwright test",
+    "test:ui": "playwright test --ui",
+    "report": "playwright show-report",
+    "typecheck": "tsc --noEmit"
+  },
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "description": "",
+  "description": "End-to-end tests for automationexercise.com",
   "devDependencies": {
     "@playwright/test": "^1.48.2",
-    "@types/node": "^22.8.7"
-  }
+    "@types/node": "^22.8.7",
+    "typescript": "^5.9.3"
+  },
+  "private": true
 }

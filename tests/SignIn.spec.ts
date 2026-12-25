@@ -1,26 +1,37 @@
-import { test, expect } from "../fixtures/test.fixtures";
-import { TEST_CREDENTIALS } from "../utils/constants";
+import { test } from '../fixtures/test.fixtures';
 
-test.describe.serial('Login to site as existing user', () => {
-    // *************** Test Cases: START *************** //
-
-    test("Login to site as existing user", async ({ homePage, loginPage }) => {
-        // Navigate to the homepage
+test.describe('Sign in', () => {
+    test.beforeEach(async ({ homePage, loginPage }) => {
         await homePage.navigateToHomePage();
-        
-        // Navigate to the login page
         await homePage.goToLoginPage();
-
-        // Verify if user landed on login page
         await loginPage.verifyOnLoginPage();
-
-        // Enter login credentials and login
-        await loginPage.login(TEST_CREDENTIALS.validEmail, TEST_CREDENTIALS.validPassword);
-        
-        // Verify login success
-        await loginPage.verifyLoginSuccess();
     });
-    
 
-    // *************** Test Cases: END *************** //
+    test('TC02: Login with valid credentials', { tag: '@smoke' }, async ({
+        homePage,
+        loginPage,
+        signupPage,
+        registeredUser,
+    }) => {
+        await loginPage.login(registeredUser.email, registeredUser.password);
+        await homePage.verifyLoggedInAs(registeredUser.name);
+
+        await homePage.deleteAccount();
+        await signupPage.verifyAccountDeleted();
+    });
+
+    test('TC03: Reject login with the wrong password', async ({ homePage, loginPage, registeredUser }) => {
+        await loginPage.login(registeredUser.email, `${registeredUser.password}-wrong`);
+        await loginPage.verifyLoginError();
+        await homePage.verifyLoggedOut();
+    });
+
+    test('TC04: Logout', async ({ homePage, loginPage, registeredUser }) => {
+        await loginPage.login(registeredUser.email, registeredUser.password);
+        await homePage.verifyLoggedInAs(registeredUser.name);
+
+        await homePage.logout();
+        await loginPage.verifyOnLoginPage();
+        await homePage.verifyLoggedOut();
+    });
 });
