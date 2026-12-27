@@ -1,6 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 import { BASE_URL } from './utils/constants';
 
+const API_TESTS = '**/api/**/*.spec.ts';
+
 /**
  * See https://playwright.dev/docs/test-configuration.
  */
@@ -32,12 +34,15 @@ export default defineConfig({
   },
 
   projects: [
-    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
-    { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
-    { name: 'webkit', use: { ...devices['Desktop Safari'] } },
+    /* API tests need no browser, so they run once instead of once per browser */
+    { name: 'api', testMatch: API_TESTS },
+
+    { name: 'chromium', testIgnore: API_TESTS, use: { ...devices['Desktop Chrome'] } },
+    { name: 'firefox', testIgnore: API_TESTS, use: { ...devices['Desktop Firefox'] } },
+    { name: 'webkit', testIgnore: API_TESTS, use: { ...devices['Desktop Safari'] } },
 
     /* Mobile viewports */
-    { name: 'mobile-chrome', use: { ...devices['Pixel 5'] } },
-    { name: 'mobile-safari', use: { ...devices['iPhone 13'] } },
+    { name: 'mobile-chrome', testIgnore: API_TESTS, use: { ...devices['Pixel 5'] } },
+    { name: 'mobile-safari', testIgnore: API_TESTS, use: { ...devices['iPhone 13'] } },
   ],
 });

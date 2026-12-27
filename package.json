@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "scripts": {
     "test": "playwright test --project=chromium",
+    "test:api": "playwright test --project=api",
     "test:smoke": "playwright test --project=chromium --grep @smoke",
     "test:all": "playwright test",
     "test:ui": "playwright test --ui",

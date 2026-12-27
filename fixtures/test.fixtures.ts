@@ -8,6 +8,7 @@ import { ProductDetailPage } from '../pages/ProductDetailPage';
 import { ProductsPage } from '../pages/ProductsPage';
 import { SignupPage } from '../pages/SignupPage';
 import { AccountApi } from '../utils/AccountApi';
+import { ApiClient } from '../utils/ApiClient';
 import { AD_HOSTS, PRODUCT_PHOTOS } from '../utils/constants';
 import { User, buildUser } from '../utils/userFactory';
 
@@ -23,6 +24,7 @@ type Fixtures = {
     cartPage: CartPage;
     checkoutPage: CheckoutPage;
     contactUsPage: ContactUsPage;
+    api: ApiClient;
     accountApi: AccountApi;
     newUser: User;
     registeredUser: User;
@@ -77,8 +79,12 @@ export const test = base.extend<Fixtures>({
         await use(new ContactUsPage(page));
     },
 
-    accountApi: async ({ request }, use) => {
-        await use(new AccountApi(request));
+    api: async ({ request }, use) => {
+        await use(new ApiClient(request));
+    },
+
+    accountApi: async ({ api }, use) => {
+        await use(new AccountApi(api));
     },
 
     // Details for a user who has not signed up yet. If the test creates the
